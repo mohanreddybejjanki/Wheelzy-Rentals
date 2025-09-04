@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Vehicle - {{ vehicle.vehicle_name }}</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --primary-lighter: #93c5fd;
+            --primary-dark: #172554;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --dark: #0f172a;
+            --darker: #020617;
+            --light: #f8fafc;
+            --lighter: #ffffff;
+            --gray: #64748b;
+            --light-gray: #e2e8f0;
+            --sidebar-width: 280px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--light);
+            color: var(--dark);
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar Styles */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--primary-dark);
+            color: white;
+            padding: 1.5rem 0;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+            box-shadow: 2px 0 15px rgba(0,0,0,0.1);
+        }
+        
+        .logo-container {
+            padding: 0 1.5rem 1.5rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .logo-icon {
+            font-size: 1.75rem;
+            color: var(--accent);
+        }
+        
+        .nav-menu {
+            list-style: none;
+            padding: 0 0.75rem;
+        }
+        
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+        
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            text-decoration: none;
+            color: rgba(255,255,255,0.9);
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .nav-link:hover {
+            background-color: rgba(255,255,255,0.1);
+            color: white;
+            transform: translateX(4px);
+        }
+        
+        .nav-link.active {
+            background-color: var(--primary);
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        
+        .nav-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+        
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 2rem 3rem;
+            background-color: var(--light);
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            background: white;
+            padding: 1.25rem 2rem;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid var(--light-gray);
+        }
+        
+        .page-title h1 {
+            font-size: 1.75rem;
+            color: var(--primary-dark);
+            font-weight: 700;
+        }
+        
+        .page-title p {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+        
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: var(--light-gray);
+            color: var(--dark);
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            background: var(--primary-lighter);
+            color: white;
+        }
+        
+        /* Form Styles */
+        .form-container {
+            background: white;
+            border-radius: 12px;
+            padding: 2.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid var(--light-gray);
+        }
+        
+        .form-section {
+            margin-bottom: 2rem;
+        }
+        
+        .form-section h3 {
+            color: var(--primary-dark);
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group label {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 0.75rem;
+            border: 1px solid var(--light-gray);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            justify-content: flex-end;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, var(--primary), var(--primary-light));
+            color: white;
+            box-shadow: 0 4px 6px rgba(30, 58, 138, 0.2);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(30, 58, 138, 0.25);
+        }
+        
+        .btn-secondary {
+            background: var(--light-gray);
+            color: var(--dark);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--gray);
+            color: white;
+        }
+        
+        .vehicle-preview {
+            background: var(--light);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .vehicle-preview h4 {
+            color: var(--primary-dark);
+            margin-bottom: 1rem;
+        }
+        
+        .vehicle-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            font-size: 0.9rem;
+        }
+        
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .info-item:last-child {
+            border-bottom: none;
+        }
+        
+        .info-label {
+            font-weight: 500;
+            color: var(--gray);
+        }
+        
+        .info-value {
+            color: var(--dark);
+        }
+    </style>
+</head>
+<body>
+    <!-- Premium Dark Blue Sidebar -->
+    <aside class="sidebar">
+        <div class="logo-container">
+            <div class="logo">
+                <span class="logo-icon">🚗</span>
+                <span>CarOwn Rentals</span>
+            </div>
+        </div>
+        
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="{{ url_for('host_profile') }}" class="nav-link">
+                    <span class="nav-icon">👤</span>
+                    <span>Profile</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('add_vehicle') }}" class="nav-link">
+                    <span class="nav-icon">➕</span>
+                    <span>Add Vehicle</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('manage_bookings') }}" class="nav-link">
+                    <span class="nav-icon">📅</span>
+                    <span>Manage Bookings</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('my_earnings') }}" class="nav-link">
+                    <span class="nav-icon">💰</span>
+                    <span>My Earnings</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('home') }}" class="nav-link">
+                    <span class="nav-icon">←</span>
+                    <span>Back to Home</span>
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <div class="header">
+            <div class="page-title">
+                <h1>Manage Vehicle</h1>
+                <p>Update details for {{ vehicle.vehicle_name }}</p>
+            </div>
+            <a href="{{ url_for('host_profile') }}" class="back-btn">
+                ← Back to Profile
+            </a>
+        </div>
+
+        <div class="form-container">
+            <form method="POST" enctype="multipart/form-data">
+                <!-- Vehicle Preview -->
+                <div class="vehicle-preview">
+                    <h4>Current Vehicle Details</h4>
+                    <div class="vehicle-info">
+                        <div class="info-item">
+                            <span class="info-label">Vehicle Name:</span>
+                            <span class="info-value">{{ vehicle.vehicle_name }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Brand:</span>
+                            <span class="info-value">{{ vehicle.brand }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Model Year:</span>
+                            <span class="info-value">{{ vehicle.model_year }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Daily Rent:</span>
+                            <span class="info-value">₹{{ vehicle.rent_per_day }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Location:</span>
+                            <span class="info-value">{{ vehicle.location }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Transmission:</span>
+                            <span class="info-value">{{ vehicle.transmission_type }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Basic Information -->
+                <div class="form-section">
+                    <h3>Basic Information</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="vehicle_name">Vehicle Name *</label>
+                            <input type="text" id="vehicle_name" name="vehicle_name" value="{{ vehicle.vehicle_name }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="brand">Brand *</label>
+                            <input type="text" id="brand" name="brand" value="{{ vehicle.brand }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="model_year">Model Year *</label>
+                            <input type="number" id="model_year" name="model_year" value="{{ vehicle.model_year }}" min="2000" max="2025" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pricing Details -->
+                <div class="form-section">
+                    <h3>Pricing Details</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="rent_per_day">Daily Rent (₹) *</label>
+                            <input type="number" id="rent_per_day" name="rent_per_day" value="{{ vehicle.rent_per_day }}" min="0" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="security_deposit">Security Deposit (₹) *</label>
+                            <input type="number" id="security_deposit" name="security_deposit" value="{{ vehicle.security_deposit }}" min="0" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="minimum_rental_days">Minimum Rental Days *</label>
+                            <input type="number" id="minimum_rental_days" name="minimum_rental_days" value="{{ vehicle.minimum_rental_days }}" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="late_return_charges">Late Return Charges (₹/day) *</label>
+                            <input type="number" id="late_return_charges" name="late_return_charges" value="{{ vehicle.late_return_charges }}" min="0" step="0.01" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Location Details -->
+                <div class="form-section">
+                    <h3>Location Details</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="location">City/Location *</label>
+                            <input type="text" id="location" name="location" value="{{ vehicle.location }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="pickup_address">Pickup Address *</label>
+                            <textarea id="pickup_address" name="pickup_address" required>{{ vehicle.pickup_address }}</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vehicle Specifications -->
+                <div class="form-section">
+                    <h3>Vehicle Specifications</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="transmission_type">Transmission Type *</label>
+                            <select id="transmission_type" name="transmission_type" required>
+                                <option value="Manual" {% if vehicle.transmission_type == 'Manual' %}selected{% endif %}>Manual</option>
+                                <option value="Automatic" {% if vehicle.transmission_type == 'Automatic' %}selected{% endif %}>Automatic</option>
+                                <option value="CVT" {% if vehicle.transmission_type == 'CVT' %}selected{% endif %}>CVT</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="fuel_type">Fuel Type *</label>
+                            <select id="fuel_type" name="fuel_type" required>
+                                <option value="Petrol" {% if vehicle.fuel_type == 'Petrol' %}selected{% endif %}>Petrol</option>
+                                <option value="Diesel" {% if vehicle.fuel_type == 'Diesel' %}selected{% endif %}>Diesel</option>
+                                <option value="Electric" {% if vehicle.fuel_type == 'Electric' %}selected{% endif %}>Electric</option>
+                                <option value="Hybrid" {% if vehicle.fuel_type == 'Hybrid' %}selected{% endif %}>Hybrid</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="owner_contact">Owner Contact *</label>
+                            <input type="tel" id="owner_contact" name="owner_contact" value="{{ vehicle.owner_contact }}" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <a href="{{ url_for('host_profile') }}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Update Vehicle</button>
+                </div>
+            </form>
+        </div>
+    </main>
+</body>
+</html>

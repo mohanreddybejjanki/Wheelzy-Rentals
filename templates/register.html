@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wheelzy Rentals - Registration</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;      /* deep blue */
+      --primary-light: #3b82f6; 
+      --accent: #ef4444;       /* red */
+      --success: #10b981;      /* green */
+      --bg: #f1f5f9;           /* light gray */
+      --text-dark: #1f2937;
+      --text-light: #6b7280;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 20px;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 700px;
+      background: #fff;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+      animation: fadeIn 0.6s ease-in-out;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 20px;
+    }
+
+    .user-type-selector {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .user-type-selector label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: var(--text-dark);
+    }
+
+    .user-type-selector select {
+      width: 250px;
+      padding: 12px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 2px solid var(--primary);
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: center;
+    }
+
+    .user-type-selector select:focus {
+      outline: none;
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.3);
+    }
+
+    h2 {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--bg);
+      padding-bottom: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 500;
+      color: var(--text-dark);
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 15px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      transition: border 0.3s, box-shadow 0.3s;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.25);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .requirements {
+      font-size: 13px;
+      margin-top: 6px;
+      color: var(--text-light);
+    }
+
+    .file-upload {
+      border: 2px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.3s;
+      background: #f9fafb;
+    }
+
+    .file-upload:hover {
+      border-color: var(--primary-light);
+      background: #f0f9ff;
+    }
+
+    .file-upload input {
+      display: none;
+    }
+
+    .file-name {
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--text-dark);
+    }
+
+    button[type="submit"] {
+      display: block;
+      width: 100%;
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 14px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.3s;
+      margin-top: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    button[type="submit"]:hover {
+      background: var(--primary-light);
+    }
+
+    .form-container {
+      display: none;
+      animation: fadeIn 0.6s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      .container { padding: 25px; }
+      h1 { font-size: 22px; }
+      h2 { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Join Wheelzy Vechial Rentals Platform</h1>
+
+    <div class="user-type-selector">
+      <label for="user_type">I want to register as:</label>
+      <select id="user_type" name="user_type" onchange="showForm()">
+        <option value="">-- Select Your Role --</option>
+        <option value="host">Vehicle Host</option>
+        <option value="user">Vehicle User</option>
+      </select>
+    </div>
+
+    <form id="host_form" class="form-container" method="POST" enctype="multipart/form-data">
+      <h2>Host Registration</h2>
+      <input type="hidden" name="user_type" value="host">
+
+      <div class="form-group">
+        <label for="host_username">Username</label>
+        <input type="text" id="host_username" name="username" required placeholder="Choose a username">
+      </div>
+
+      <div class="form-group">
+        <label for="host_email">Email Address</label>
+        <input type="email" id="host_email" name="email" required placeholder="your.email@example.com">
+      </div>
+
+      <div class="form-group">
+        <label for="host_password">Password</label>
+        <input type="password" id="host_password" name="password" required placeholder="Create a strong password">
+        <p class="requirements">Minimum 8 characters with at least one number and one special character</p>
+      </div>
+
+      <div class="form-group">
+        <label for="host_contact">Contact Number</label>
+        <input type="text" id="host_contact" name="contact_number" required placeholder="+1 (123) 456-7890">
+      </div>
+
+      <div class="form-group">
+        <label>ID Proof Upload</label>
+        <div class="file-upload">
+          <span id="host-file-text">Click to upload government-issued ID</span>
+          <input type="file" class="file-upload-input" name="file" accept=".jpg,.jpeg,.png,.pdf" required 
+                 onchange="document.getElementById('host-file-text').textContent = this.files[0] ? this.files[0].name : 'Click to upload government-issued ID'">
+        </div>
+        <p class="requirements">Accepted formats: JPG, PNG, PDF (Max 5MB)</p>
+      </div>
+
+      <div class="form-group">
+        <label for="host_address">Address</label>
+        <textarea id="host_address" name="address" required placeholder="Your full address including city and postal code"></textarea>
+      </div>
+
+      <button type="submit">Become a Host</button>
+    </form>
+
+    <form id="user_form" class="form-container" method="POST" enctype="multipart/form-data">
+      <h2>User Registration</h2>
+      <input type="hidden" name="user_type" value="user">
+
+      <div class="form-group">
+        <label for="user_username">Username</label>
+        <input type="text" id="user_username" name="username" required placeholder="Choose a username">
+      </div>
+
+      <div class="form-group">
+        <label for="user_email">Email Address</label>
+        <input type="email" id="user_email" name="email" required placeholder="your.email@example.com">
+      </div>
+
+      <div class="form-group">
+        <label for="user_password">Password</label>
+        <input type="password" id="user_password" name="password" required placeholder="Create a strong password">
+        <p class="requirements">Minimum 8 characters with at least one number and one special character</p>
+      </div>
+
+      <div class="form-group">
+        <label for="user_contact">Contact Number</label>
+        <input type="text" id="user_contact" name="contact_number" required placeholder="+1 (123) 456-7890">
+      </div>
+
+      <div class="form-group">
+        <label>Driving License Upload</label>
+        <div class="file-upload">
+          <span id="user-file-text">Click to upload your driving license</span>
+          <input type="file" class="file-upload-input" name="file" accept=".jpg,.jpeg,.png,.pdf" required 
+                 onchange="document.getElementById('user-file-text').textContent = this.files[0] ? this.files[0].name : 'Click to upload your driving license'">
+        </div>
+        <p class="requirements">Accepted formats: JPG, PNG, PDF (Max 5MB)</p>
+      </div>
+
+      <div class="form-group">
+        <label for="user_address">Address</label>
+        <textarea id="user_address" name="address" required placeholder="Your full address including city and postal code"></textarea>
+      </div>
+
+      <button type="submit">Join as User</button>
+    </form>
+  </div>
+
+  <script>
+    function showForm() {
+      const userType = document.getElementById('user_type').value;
+      const hostForm = document.getElementById('host_form');
+      const userForm = document.getElementById('user_form');
+
+      hostForm.style.display = 'none';
+      userForm.style.display = 'none';
+
+      if (userType === 'host') {
+        hostForm.style.display = 'block';
+      } else if (userType === 'user') {
+        userForm.style.display = 'block';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      showForm();
+
+      const passwordFields = document.querySelectorAll('input[type="password"]');
+      passwordFields.forEach(field => {
+        field.addEventListener('input', function() {
+          const password = this.value;
+          const strengthIndicator = this.nextElementSibling;
+
+          if (password.length === 0) return;
+
+          if (password.length < 8) {
+            strengthIndicator.style.color = 'var(--accent)';
+            strengthIndicator.textContent = 'Weak: Password should be at least 8 characters';
+          } else if (!/\d/.test(password) || !/[!@#$%^&*]/.test(password)) {
+            strengthIndicator.style.color = 'orange';
+            strengthIndicator.textContent = 'Medium: Add numbers and special characters';
+          } else {
+            strengthIndicator.style.color = 'var(--success)';
+            strengthIndicator.textContent = 'Strong password!';
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>

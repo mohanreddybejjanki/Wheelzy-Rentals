@@ -1,0 +1,145 @@
+<!-- Map Modal Component -->
+<div id="mapModal" class="map-modal" style="display: none;">
+    <div class="map-modal-content">
+        <div class="map-modal-header">
+            <h3>Vehicle Location</h3>
+            <button type="button" class="close-map" onclick="closeMapModal()">&times;</button>
+        </div>
+        <div class="map-modal-body">
+            <div id="vehicleMap" style="height: 400px; width: 100%;"></div>
+            <div class="map-address-info">
+                <p><strong>Address:</strong> <span id="mapAddress"></span></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.map-modal {
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.4);
+}
+
+.map-modal-content {
+    background-color: #fefefe;
+    margin: 5% auto;
+    padding: 20px;
+    border: 1px solid #888;
+    width: 80%;
+    max-width: 800px;
+    border-radius: 10px;
+}
+
+.map-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.close-map {
+    color: #aaa;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.close-map:hover {
+    color: #000;
+}
+
+.map-address-info {
+    margin-top: 15px;
+    padding: 10px;
+    background-color: #f8f9fa;
+    border-radius: 5px;
+}
+</style>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+<script>
+let map;
+let vehicleMarker;
+
+function openMapModal(address, vehicleName) {
+    document.getElementById('mapModal').style.display = 'block';
+    document.getElementById('mapAddress').textContent = address;
+    
+    // Initialize map if not already done
+    if (!map) {
+        map = L.map('vehicleMap').setView([20.5937, 78.9629], 5);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+    }
+    
+    // Geocode address and set marker
+    geocodeAddressAndSetMarker(address, vehicleName);
+}
+
+function closeMapModal() {
+    document.getElementById('mapModal').style.display = 'none';
+}
+
+function geocodeAddressAndSetMarker(address, vehicleName) {
+    if (!address) return;
+    
+    fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&limit=1`)
+        .then(response => response.json())
+        .then(data => {
+            if (data && data.length > 0) {
+                const lat = parseFloat(data[0].lat);
+                const lng = parseFloat(data[0].lon);
+                
+                // Center map on location
+                map.setView([lat, lng], 15);
+                
+                // Remove existing marker
+                if (vehicleMarker) {
+                    map.removeLayer(vehicleMarker);
+                }
+                
+                // Add new marker
+                vehicleMarker = L.marker([lat, lng]).addTo(map)
+                    .bindPopup(`<b>${vehicleName}</b><br>${address}`)
+                    .openPopup();
+            } else {
+                // Fallback: show default location with message
+                map.setView([20.5937, 78.9629], 5);
+                if (vehicleMarker) {
+                    map.removeLayer(vehicleMarker);
+                }
+                vehicleMarker = L.marker([20.5937, 78.9629]).addTo(map)
+                    .bindPopup(`<b>${vehicleName}</b><br>Address not found: ${address}`)
+                    .openPopup();
+            }
+        })
+        .catch(error => {
+            console.error('Geocoding error:', error);
+            // Show default location on error
+            map.setView([20.5937, 78.9629], 5);
+            if (vehicleMarker) {
+                map.removeLayer(vehicleMarker);
+            }
+            vehicleMarker = L.marker([20.5937, 78.9629]).addTo(map)
+                .bindPopup(`<b>${vehicleName}</b><br>Location unavailable`)
+                .openPopup();
+        });
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('mapModal');
+    if (event.target == modal) {
+        closeMapModal();
+    }
+}
+</script>
+</div>

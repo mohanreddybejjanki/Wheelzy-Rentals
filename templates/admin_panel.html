@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - Car Rental</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f9fbfd;
+      min-height: 100vh;
+    }
+    .card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 6px 18px rgba(0,0,0,0.1); }
+    .sidebar { width: 260px; position: fixed; top: 0; left: 0; height: 100vh; background: #1e3a8a; color: white; }
+    .sidebar a { transition: background 0.2s ease; }
+    .sidebar a:hover { background: rgba(255,255,255,0.1); }
+    .main-content { margin-left: 260px; padding: 2rem; }
+    .section-title { font-size: 1.5rem; font-weight: 700; color: #1e3a8a; margin-bottom: 1rem; }
+    .status-badge { padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; }
+    .table-row:hover { background-color: #f1f5f9; }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar flex flex-col">
+    <div class="p-6 border-b border-blue-800">
+      <h1 class="text-2xl font-bold flex items-center"><i class="fas fa-car-side mr-3"></i> Admin Panel</h1>
+    </div>
+    <nav class="flex-1 overflow-y-auto p-4 space-y-2">
+      <a href="#dashboard" class="flex items-center p-3 rounded-lg"><i class="fas fa-tachometer-alt mr-3"></i> Dashboard</a>
+      <a href="#users" class="flex items-center p-3 rounded-lg"><i class="fas fa-users mr-3"></i> Users</a>
+      <a href="#hosts" class="flex items-center p-3 rounded-lg"><i class="fas fa-user-tie mr-3"></i> Hosts</a>
+      <a href="#cars" class="flex items-center p-3 rounded-lg"><i class="fas fa-car mr-3"></i> Cars</a>
+      <a href="#bookings" class="flex items-center p-3 rounded-lg"><i class="fas fa-book mr-3"></i> Bookings</a>
+      <a href="#payments" class="flex items-center p-3 rounded-lg"><i class="fas fa-credit-card mr-3"></i> Payments</a>
+      <a href="#reports" class="flex items-center p-3 rounded-lg"><i class="fas fa-chart-line mr-3"></i> Reports</a>
+      <a href="#activity" class="flex items-center p-3 rounded-lg"><i class="fas fa-stream mr-3"></i> Activity</a>
+      <a href="#notifications" class="flex items-center p-3 rounded-lg"><i class="fas fa-bell mr-3"></i> Notifications</a>
+      <a href="#logs" class="flex items-center p-3 rounded-lg"><i class="fas fa-file-alt mr-3"></i> Logs</a>
+      <a href="#settings" class="flex items-center p-3 rounded-lg"><i class="fas fa-cog mr-3"></i> Settings</a>
+    </nav>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content space-y-16">
+    <!-- Dashboard -->
+    <section id="dashboard">
+      <h2 class="section-title">Dashboard Overview</h2>
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="card bg-white p-6 rounded-lg shadow">
+          <p class="text-sm text-gray-500">Total Users</p>
+          <h3 class="text-2xl font-bold text-blue-700">{{ users|length }}</h3>
+        </div>
+        <div class="card bg-white p-6 rounded-lg shadow">
+          <p class="text-sm text-gray-500">Total Hosts</p>
+          <h3 class="text-2xl font-bold text-blue-700">{{ hosts|length }}</h3>
+        </div>
+        <div class="card bg-white p-6 rounded-lg shadow">
+          <p class="text-sm text-gray-500">Total Cars</p>
+          <h3 class="text-2xl font-bold text-blue-700">128</h3>
+        </div>
+        <div class="card bg-white p-6 rounded-lg shadow">
+          <p class="text-sm text-gray-500">Revenue</p>
+          <h3 class="text-2xl font-bold text-blue-700">$24,500</h3>
+        </div>
+      </div>
+    </section>
+
+    <!-- Users -->
+    <section id="users">
+      <h2 class="section-title">Manage Users</h2>
+      <div class="bg-white rounded-lg shadow overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-blue-50">
+            <tr>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-600">ID</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-600">Username</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-600">Email</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-600">Status</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-600">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-100">
+            {% for user in users %}
+            <tr class="table-row">
+              <td class="px-6 py-4">#{{ user['id'] }}</td>
+              <td class="px-6 py-4">{{ user['username'] }}</td>
+              <td class="px-6 py-4">{{ user['email'] }}</td>
+              <td class="px-6 py-4">
+                {% if user['blocked'] %}
+                  <span class="status-badge bg-red-100 text-red-700">Blocked</span>
+                {% else %}
+                  <span class="status-badge bg-green-100 text-green-700">Active</span>
+                {% endif %}
+              </td>
+              <td class="px-6 py-4">
+                {% if user['blocked'] %}
+                  <a href="{{ url_for('unblock_user', user_id=user['id']) }}" class="text-green-600 hover:underline">Unblock</a>
+                {% else %}
+                  <a href="{{ url_for('block_user', user_id=user['id']) }}" class="text-red-600 hover:underline">Block</a>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Hosts -->
+    <section id="hosts">
+      <h2 class="section-title">Manage Hosts</h2>
+      <div class="bg-white rounded-lg shadow overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-blue-50">
+            <tr>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-600">ID</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-600">Username</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-600">Email</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-600">Status</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-600">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-100">
+            {% for host in hosts %}
+            <tr class="table-row">
+              <td class="px-6 py-4">#{{ host['id'] }}</td>
+              <td class="px-6 py-4">{{ host['username'] }}</td>
+              <td class="px-6 py-4">{{ host['email'] }}</td>
+              <td class="px-6 py-4">
+                {% if host['blocked'] %}
+                  <span class="status-badge bg-red-100 text-red-700">Blocked</span>
+                {% else %}
+                  <span class="status-badge bg-green-100 text-green-700">Active</span>
+                {% endif %}
+              </td>
+              <td class="px-6 py-4">
+                {% if host['blocked'] %}
+                  <a href="{{ url_for('unblock_host', host_id=host['id']) }}" class="text-green-600 hover:underline">Unblock</a>
+                {% else %}
+                  <a href="{{ url_for('block_host', host_id=host['id']) }}" class="text-red-600 hover:underline">Block</a>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Cars -->
+    <section id="cars">
+      <h2 class="section-title">Cars Inventory</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="card bg-white p-4 rounded-lg shadow">
+          <img src="/static/car1.jpg" class="rounded mb-2" />
+          <h3 class="font-semibold text-lg">Toyota Corolla</h3>
+          <p class="text-gray-500">Year: 2021 | Rent: $15/hr</p>
+        </div>
+        <div class="card bg-white p-4 rounded-lg shadow">
+          <img src="/static/car2.jpg" class="rounded mb-2" />
+          <h3 class="font-semibold text-lg">Honda Civic</h3>
+          <p class="text-gray-500">Year: 2020 | Rent: $14/hr</p>
+        </div>
+        <div class="card bg-white p-4 rounded-lg shadow">
+          <img src="/static/car3.jpg" class="rounded mb-2" />
+          <h3 class="font-semibold text-lg">Hyundai i20</h3>
+          <p class="text-gray-500">Year: 2022 | Rent: $12/hr</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bookings -->
+    <section id="bookings">
+      <h2 class="section-title">Bookings</h2>
+      <div class="bg-white rounded-lg shadow overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-blue-50">
+            <tr>
+              <th class="px-6 py-3 text-left text-xs">Booking ID</th>
+              <th class="px-6 py-3 text-left text-xs">Car</th>
+              <th class="px-6 py-3 text-left text-xs">User</th>
+              <th class="px-6 py-3 text-left text-xs">Duration</th>
+              <th class="px-6 py-3 text-left text-xs">Amount</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-100">
+            <tr>
+              <td class="px-6 py-4">#1001</td>
+              <td class="px-6 py-4">Toyota Corolla</td>
+              <td class="px-6 py-4">john_doe</td>
+              <td class="px-6 py-4">4 hrs</td>
+              <td class="px-6 py-4">$60</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Payments -->
+    <section id="payments">
+      <h2 class="section-title">Payments</h2>
+      <div class="bg-white rounded-lg shadow overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-blue-50">
+            <tr>
+              <th class="px-6 py-3 text-left text-xs">Payment ID</th>
+              <th class="px-6 py-3 text-left text-xs">User</th>
+              <th class="px-6 py-3 text-left text-xs">Amount</th>
+              <th class="px-6 py-3 text-left text-xs">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="px-6 py-4">#P5001</td>
+              <td class="px-6 py-4">alice</td>
+              <td class="px-6 py-4">$100</td>
+              <td class="px-6 py-4"><span class="status-badge bg-green-100 text-green-700">Completed</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Reports -->
+    <section id="reports">
+      <h2 class="section-title">Reports & Analytics</h2>
+      <div class="bg-white rounded-lg p-6 shadow">
+        <p class="text-gray-500">Monthly Revenue: $24,500 | Active Rentals: 85 | Complaints: 5</p>
+      </div>
+    </section>
+
+    <!-- Activity -->
+    <section id="activity">
+      <h2 class="section-title">Recent Activity</h2>
+      <ul class="space-y-4">
+        <li class="bg-white p-4 rounded-lg shadow">User <b>john_doe</b> booked <b>Toyota Corolla</b></li>
+        <li class="bg-white p-4 rounded-lg shadow">Host <b>mark_smith</b> added <b>Honda City</b></li>
+      </ul>
+    </section>
+
+    <!-- Notifications -->
+    <section id="notifications">
+      <h2 class="section-title">Notifications</h2>
+      <div class="bg-white p-6 rounded-lg shadow space-y-3">
+        <p class="text-gray-600"><i class="fas fa-bell text-blue-600 mr-2"></i> Payment received from Alice</p>
+        <p class="text-gray-600"><i class="fas fa-bell text-blue-600 mr-2"></i> New booking from John</p>
+      </div>
+    </section>
+
+    <!-- Logs -->
+    <section id="logs">
+      <h2 class="section-title">System Logs</h2>
+      <div class="bg-white rounded-lg p-6 shadow space-y-2 text-gray-600 text-sm">
+        <p>[2025-08-28] User login success: admin</p>
+        <p>[2025-08-28] Payment API synced</p>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section id="settings">
+      <h2 class="section-title">Settings</h2>
+      <div class="bg-white rounded-lg p-6 shadow space-y-4">
+        <label class="block">
+          <span class="text-gray-700">Admin Email</span>
+          <input type="email" value="admin@autoswift.com" class="mt-1 block w-full border-gray-300 rounded" />
+        </label>
+        <label class="block">
+          <span class="text-gray-700">Change Password</span>
+          <input type="password" class="mt-1 block w-full border-gray-300 rounded" />
+        </label>
+        <button class="bg-blue-600 text-white px-4 py-2 rounded">Save Changes</button>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center text-gray-500 py-6">
+      © 2025 AutoSwift Car Rental - Admin Panel
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Vehicle | LuxeDrive</title>
+    <!-- Add Leaflet CSS and JS for OpenStreetMap -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #6366f1;
+            --primary-lighter: #e0e7ff;
+            --primary-dark: #4338ca;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #111827;
+            --light: #ffffff;
+            --gray: #6b7280;
+            --light-gray: #f3f4f6;
+            --lighter-gray: #f9fafb;
+            --border: #e5e7eb;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        body {
+            background-color: var(--lighter-gray);
+            color: var(--dark);
+            line-height: 1.6;
+            padding: 2rem;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--light);
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.05);
+            padding: 2.5rem;
+            border: 1px solid var(--border);
+        }
+        
+        h1 {
+            color: var(--primary-dark);
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            font-size: 1.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        h1::before {
+            content: "🚗";
+            font-size: 1.5rem;
+        }
+        
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--gray);
+            text-decoration: none;
+            margin-bottom: 2rem;
+            transition: color 0.2s ease;
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            background-color: var(--light-gray);
+        }
+        
+        .back-link:hover {
+            color: var(--primary-dark);
+            background-color: var(--border);
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--dark);
+            font-size: 0.95rem;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s ease;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .file-input-container {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+        
+        .file-input {
+            padding: 1.5rem 1rem;
+            background-color: var(--lighter-gray);
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .file-input:hover {
+            border-color: var(--primary-light);
+            background-color: var(--primary-lighter);
+        }
+        
+        .file-input input[type="file"] {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+        
+        .file-list {
+            margin-top: 1rem;
+            padding: 1rem;
+            background-color: var(--lighter-gray);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        
+        .file-list ul {
+            list-style: none;
+        }
+        
+        .file-list li {
+            padding: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .file-list li::before {
+            content: "📄";
+        }
+        
+        .submit-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.875rem 2rem;
+            border-radius: 8px;
+            background-color: var(--primary);
+            color: white;
+            font-weight: 500;
+            font-size: 1rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-top: 1rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .submit-btn:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+        
+        .required-field::after {
+            content: " *";
+            color: var(--danger);
+        }
+        
+        /* Google Maps Address Picker Styles */
+        .address-picker-container {
+            position: relative;
+        }
+        
+        #pickup-address {
+            padding-right: 40px;
+        }
+        
+        .map-icon {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--primary);
+            font-size: 1.25rem;
+        }
+        
+        .map-icon:hover {
+            color: var(--primary-dark);
+        }
+        
+        .map-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .map-inner {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 800px;
+            height: 70vh;
+            position: relative;
+        }
+        
+        #map {
+            width: 100%;
+            height: calc(100% - 50px);
+            border-radius: 4px;
+            margin-top: 1rem;
+        }
+        
+        .close-map {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--danger);
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .confirm-location {
+            margin-top: 1rem;
+            padding: 0.5rem 1rem;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .confirm-location:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .address-search-container {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        #address-search {
+            flex-grow: 1;
+        }
+        
+        .location-status {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .location-status.valid {
+            color: var(--success);
+        }
+        
+        .location-status.invalid {
+            color: var(--danger);
+        }
+        
+        .location-status.loading {
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Add Vehicle</h1>
+        <a href="{{ url_for('host_profile') }}" class="back-link">
+            ← Back to Profile
+        </a>
+        
+        <form method="POST" enctype="multipart/form-data" id="vehicle-form">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="required-field">Vehicle Name</label>
+                    <input type="text" name="vehicle_name" required placeholder="e.g., Model Name" />
+                </div>
+                
+                <div class="form-group">
+                    <label class="required-field">Brand</label>
+                    <input type="text" name="brand" required placeholder="e.g., Toyta-Tata" />
+                </div>
+                
+                <div class="form-group">
+                    <label class="required-field">Model Year</label>
+                    <input type="number" name="model_year" required placeholder="e.g., 2022" min="1900" max="2099" />
+                </div>
+                
+                <div class="form-group">
+                    <label class="required-field">Rent Per Day (₹)</label>
+                    <input type="number" step="0.01" name="rent_per_day" required placeholder="e.g. 500,1000" min="0" />
+                </div>
+                
+                <div class="form-group">
+                    <label class="required-field">Security Deposit (₹)</label>
+                    <input type="number" step="0.01" name="security_deposit" required placeholder="e.g., 2000,5000" min="0" />
+                </div>
+                
+                <div class="form-group">
+                    <label class="required-field">Minimum Rental Days</label>
+                    <input type="number" name="minimum_rental_days" required placeholder="e.g., 2-3" min="1" />
+                </div>
+                
+                <div class="form-group">
+                    <label class="required-field">Late Return Charges (₹/day)</label>
+                    <input type="number" step="0.01" name="late_return_charges" required placeholder="Applied Day after Customar deadline" min="0" />
+                </div>
+                
+                <div class="form-group">
+                    <label class="required-field">Location</label>
+                    <input type="text" name="location" required placeholder="City,town" id="location-field" />
+                </div>
+                
+                <div class="form-group">
+                    <label class="required-field">Pickup Address</label>
+                    <div class="address-picker-container">
+                        <textarea id="pickup-address" name="pickup_address" required placeholder="Full address for vehicle pickup"></textarea>
+                        <div class="map-icon" id="open-map-picker" title="Select location on map">📍</div>
+                    </div>
+                    <div id="location-status" class="location-status">
+                        <span>No location selected</span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="required-field">Owner Contact</label>
+                    <input type="text" name="owner_contact" required placeholder="Phone number" />
+                </div>
+                
+                <div class="form-group">
+                    <label class="required-field">Transmission Type</label>
+                    <select name="transmission_type" required>
+                        <option value="" disabled selected>Select Transmission</option>
+                        <option value="Automatic">Automatic</option>
+                        <option value="Manual">Manual</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="required-field">Fuel Type</label>
+                    <select name="fuel_type" required>
+                        <option value="" disabled selected>Select Fuel Type</option>
+                        <option value="Petrol">Petrol</option>
+                        <option value="Diesel">Diesel</option>
+                        <option value="Electric">Electric</option>
+                        <option value="CNG">CNG</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="required-field">Vehicle Images (multiple allowed)</label>
+                <div class="file-input-container">
+                    <div class="file-input">
+                        <p>Click to upload images or drag and drop</p>
+                        <p><small>JPG, PNG, or PDF (Max 5MB each)</small></p>
+                        <input type="file" id="vehicle_images" name="vehicle_images" multiple accept=".jpg,.jpeg,.png,.pdf" required />
+                    </div>
+                </div>
+                <div id="fileList" class="file-list">
+                    <p>No files selected</p>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="required-field">Vehicle Owner ID Proof</label>
+                <div class="file-input-container">
+                    <div class="file-input">
+                        <p>Click to upload ID proof</p>
+                        <p><small>JPG, PNG, or PDF (Max 5MB)</small></p>
+                        <input type="file" name="owner_id_proof" accept=".jpg,.jpeg,.png,.pdf" required />
+                    </div>
+                </div>
+            </div>
+            
+            <button type="submit" class="submit-btn">
+                Add Vehicle
+            </button>
+        </form>
+    </div>
+
+    <!-- Map Picker Modal -->
+    <div class="map-container" id="map-container">
+        <div class="map-inner">
+            <button class="close-map" id="close-map">×</button>
+            <h3>Select Pickup Location</h3>
+            <div class="address-search-container">
+                <input type="text" id="address-search" placeholder="Search for an address...">
+                <button id="use-current-location" class="confirm-location">Use My Location</button>
+            </div>
+            <div id="map"></div>
+            <div class="location-status" id="map-status">
+                <span>Click on the map to select a location</span>
+            </div>
+            <button class="confirm-location" id="confirm-location">Confirm Location</button>
+        </div>
+    </div>
+
+    <script>
+        // File upload handling
+        const input = document.getElementById('vehicle_images');
+        const fileList = document.getElementById('fileList');
+
+        input.addEventListener('change', () => {
+            fileList.innerHTML = '';
+            const files = input.files;
+            
+            if (files.length === 0) {
+                fileList.innerHTML = '<p>No files selected</p>';
+            } else {
+                const ul = document.createElement('ul');
+                
+                for (let i = 0; i < files.length; i++) {
+                    const li = document.createElement('li');
+                    li.textContent = files[i].name;
+                    ul.appendChild(li);
+                }
+                
+                fileList.appendChild(ul);
+            }
+        });
+
+        // OpenStreetMap Address Picker - Leaflet.js Version
+        const pickupAddress = document.getElementById('pickup-address');
+        const openMapPicker = document.getElementById('open-map-picker');
+        const mapContainer = document.getElementById('map-container');
+        const closeMap = document.getElementById('close-map');
+        const confirmLocation = document.getElementById('confirm-location');
+        const addressSearch = document.getElementById('address-search');
+        const useCurrentLocation = document.getElementById('use-current-location');
+        const locationStatus = document.getElementById('location-status');
+        const mapStatus = document.getElementById('map-status');
+        const locationField = document.getElementById('location-field');
+        const vehicleForm = document.getElementById('vehicle-form');
+
+        let map;
+        let marker;
+        let selectedLocation = null;
+
+        // Initialize the map when the picker is opened
+        openMapPicker.addEventListener('click', () => {
+            mapContainer.style.display = 'flex';
+            initMap();
+            
+            // If we already have an address, try to show it on the map
+            if (pickupAddress.value.trim()) {
+                geocodeAddress(pickupAddress.value);
+            }
+        });
+
+        closeMap.addEventListener('click', () => {
+            mapContainer.style.display = 'none';
+        });
+
+        // Initialize the Leaflet map
+        function initMap() {
+            if (map) {
+                // Map already initialized, just center it
+                if (selectedLocation) {
+                    map.setView([selectedLocation.lat, selectedLocation.lng], 15);
+                }
+                return;
+            }
+
+            // Set default center to India
+            const indiaCenter = [20.5937, 78.9629];
+            
+            map = L.map('map').setView(selectedLocation || indiaCenter, selectedLocation ? 15 : 5);
+
+            // Add OpenStreetMap tiles
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+
+            // If we have a selected location, place the marker
+            if (selectedLocation) {
+                placeMarker(selectedLocation);
+                reverseGeocode(selectedLocation);
+            }
+
+            // Add click listener to place marker
+            map.on('click', (e) => {
+                placeMarker(e.latlng);
+                reverseGeocode(e.latlng);
+            });
+
+            // Clear search input when map opens
+            addressSearch.value = '';
+        }
+
+        // Place a marker on the map
+        function placeMarker(location) {
+            if (marker) {
+                marker.setLatLng(location);
+            } else {
+                marker = L.marker(location, {
+                    draggable: true
+                }).addTo(map);
+                
+                marker.on('dragend', (e) => {
+                    reverseGeocode(e.target.getLatLng());
+                });
+            }
+            
+            selectedLocation = location;
+            map.panTo(location);
+            updateMapStatus(true, "Getting address details...");
+        }
+
+        // Reverse geocode from coordinates to address using Nominatim
+        function reverseGeocode(latLng) {
+            updateMapStatus(false, "Getting address details...");
+            locationStatus.className = 'location-status loading';
+            locationStatus.innerHTML = '<span>Loading address details...</span>';
+            
+            const lat = latLng.lat;
+            const lng = latLng.lng;
+            
+            fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&addressdetails=1`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data && data.display_name) {
+                        pickupAddress.value = data.display_name;
+                        selectedLocation = { lat: lat, lng: lng };
+                        updateLocationStatus(true);
+                        updateMapStatus(true);
+                        updateLocationFieldFromResult(data.address);
+                    } else {
+                        updateMapStatus(false, "No address found for this location");
+                        updateLocationStatus(false, "Could not get address details");
+                        pickupAddress.value = `Lat: ${lat.toFixed(6)}, Lng: ${lng.toFixed(6)}`;
+                    }
+                })
+                .catch(error => {
+                    updateMapStatus(false, "Geocoding failed");
+                    updateLocationStatus(false, "Could not get address details");
+                    pickupAddress.value = `Lat: ${lat.toFixed(6)}, Lng: ${lng.toFixed(6)}`;
+                });
+        }
+
+        // Geocode from address to coordinates using Nominatim
+        function geocodeAddress(address) {
+            updateMapStatus(false, "Locating address...");
+            
+            fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&limit=1`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data && data.length > 0) {
+                        const location = { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
+                        map.setView([location.lat, location.lng], 15);
+                        placeMarker(location);
+                        selectedLocation = location;
+                        pickupAddress.value = data[0].display_name;
+                        updateLocationStatus(true);
+                        updateMapStatus(true);
+                        updateLocationFieldFromResult(data[0].address);
+                    } else {
+                        updateMapStatus(false, "Could not find the address");
+                        updateLocationStatus(false, "Invalid address");
+                    }
+                })
+                .catch(error => {
+                    updateMapStatus(false, "Could not find the address");
+                    updateLocationStatus(false, "Invalid address");
+                });
+        }
+
+        // Search for address using Nominatim
+        function searchAddress(query) {
+            if (!query.trim()) return;
+            
+            updateMapStatus(false, "Searching...");
+            
+            fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=5`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data && data.length > 0) {
+                        const location = { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
+                        map.setView([location.lat, location.lng], 15);
+                        placeMarker(location);
+                        selectedLocation = location;
+                        pickupAddress.value = data[0].display_name;
+                        updateLocationStatus(true);
+                        updateMapStatus(true);
+                        updateLocationFieldFromResult(data[0].address);
+                    } else {
+                        updateMapStatus(false, "Address not found");
+                    }
+                })
+                .catch(error => {
+                    updateMapStatus(false, "Search failed");
+                });
+        }
+
+        // Use current location
+        useCurrentLocation.addEventListener('click', () => {
+            if (navigator.geolocation) {
+                updateMapStatus(false, "Getting your location...");
+                
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const pos = {
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude
+                        };
+                        
+                        placeMarker(pos);
+                        reverseGeocode(pos);
+                        map.setView([pos.lat, pos.lng], 15);
+                    },
+                    (error) => {
+                        let errorMessage = "Geolocation failed";
+                        switch(error.code) {
+                            case error.PERMISSION_DENIED:
+                                errorMessage = "Location access denied";
+                                break;
+                            case error.POSITION_UNAVAILABLE:
+                                errorMessage = "Location unavailable";
+                                break;
+                            case error.TIMEOUT:
+                                errorMessage = "Location request timed out";
+                                break;
+                        }
+                        updateMapStatus(false, errorMessage);
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 5000,
+                        maximumAge: 0
+                    }
+                );
+            } else {
+                updateMapStatus(false, "Geolocation not supported");
+            }
+        });
+
+        // Confirm location
+        confirmLocation.addEventListener('click', () => {
+            if (selectedLocation) {
+                // Double-check we have the address
+                if (!pickupAddress.value.trim() && marker) {
+                    reverseGeocode(marker.getLatLng());
+                }
+                mapContainer.style.display = 'none';
+                updateLocationStatus(true);
+            } else if (addressSearch.value.trim()) {
+                // If no marker but address entered, use that
+                pickupAddress.value = addressSearch.value;
+                updateLocationFieldFromText(addressSearch.value);
+                mapContainer.style.display = 'none';
+                updateLocationStatus(true);
+            } else {
+                updateMapStatus(false, "Please select a location first");
+            }
+        });
+
+        // Handle address search
+        addressSearch.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                searchAddress(addressSearch.value);
+            }
+        });
+
+        // Update location field from address data
+        function updateLocationFieldFromResult(address) {
+            if (!locationField || !address) return;
+            
+            let city = '';
+            let state = '';
+            let country = '';
+            
+            if (address.city) city = address.city;
+            else if (address.town) city = address.town;
+            else if (address.village) city = address.village;
+            
+            if (address.state) state = address.state;
+            if (address.country) country = address.country;
+            
+            if (city || state) {
+                locationField.value = [city, state].filter(Boolean).join(', ');
+            } else if (country && !locationField.value.trim()) {
+                locationField.value = country;
+            }
+        }
+
+        // Update location field when only text is available
+        function updateLocationFieldFromText(addressText) {
+            if (!locationField || !addressText) return;
+            
+            if (!locationField.value.trim()) {
+                const addressParts = addressText.split(',');
+                if (addressParts.length >= 2) {
+                    locationField.value = addressParts.slice(0, 2).map(part => part.trim()).join(', ');
+                } else {
+                    locationField.value = addressText.trim();
+                }
+            }
+        }
+
+        // Update location status indicator
+        function updateLocationStatus(valid, message = '') {
+            if (valid) {
+                locationStatus.innerHTML = '<span>✓ Location confirmed: ' + (pickupAddress.value || 'Address saved') + '</span>';
+                locationStatus.className = 'location-status valid';
+            } else {
+                locationStatus.innerHTML = `<span>⚠ ${message || 'Location not confirmed'}</span>`;
+                locationStatus.className = 'location-status invalid';
+            }
+        }
+
+        // Update map status indicator
+        function updateMapStatus(valid, message = '') {
+            if (valid) {
+                mapStatus.innerHTML = '<span>✓ Location selected - ' + 
+                    (pickupAddress.value || 'Address confirmed') + '</span>';
+                mapStatus.className = 'location-status valid';
+            } else {
+                mapStatus.innerHTML = `<span>${message || 'Click on the map to select a location'}</span>`;
+                mapStatus.className = message ? 'location-status invalid' : 'location-status';
+            }
+        }
+
+        // Form validation
+        vehicleForm.addEventListener('submit', (e) => {
+            if (!pickupAddress.value.trim()) {
+                e.preventDefault();
+                updateLocationStatus(false, "Please select a pickup address");
+                openMapPicker.click(); // Open the map picker
+                return;
+            }
+        });
+    </script>

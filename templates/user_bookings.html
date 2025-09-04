@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Bookings</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --accent-color: #4cc9f0;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --success-color: #4bb543;
+            --warning-color: #f0ad4e;
+            --danger-color: #d9534f;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.6;
+            color: var(--dark-color);
+            background-color: #f5f7fa;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .header h1 {
+            color: var(--primary-color);
+            font-size: 28px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--border-radius);
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .booking-list {
+            display: grid;
+            gap: 20px;
+        }
+
+        .booking-card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 25px;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .booking-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .booking-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .booking-title {
+            color: var(--secondary-color);
+            font-size: 20px;
+            margin: 0;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            color: white;
+        }
+
+        .status-picked {
+            background-color: var(--success-color);
+        }
+
+        .status-not-picked {
+            background-color: var(--warning-color);
+        }
+
+        .booking-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detail-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 3px;
+        }
+
+        .detail-value {
+            font-weight: 500;
+        }
+
+        .document-link {
+            color: var(--primary-color);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: var(--transition);
+        }
+
+        .document-link:hover {
+            color: var(--secondary-color);
+            text-decoration: underline;
+        }
+
+        .no-bookings {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        .no-bookings i {
+            font-size: 50px;
+            color: #ddd;
+            margin-bottom: 15px;
+        }
+
+        .no-bookings p {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .divider {
+            border: none;
+            height: 1px;
+            background-color: #eee;
+            margin: 20px 0;
+        }
+
+        /* Map Modal Styles */
+        .map-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .map-modal-content {
+            background-color: white;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 800px;
+            height: 70%;
+            padding: 20px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .map-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .map-modal-title {
+            color: var(--primary-color);
+            font-size: 18px;
+            margin: 0;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--dark-color);
+        }
+
+        #map-container {
+            height: calc(100% - 50px);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        /* Map Button Styles */
+        .map-btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 12px;
+            background-color: var(--light-color);
+            color: var(--primary-color);
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: var(--transition);
+            font-size: 12px;
+        }
+
+        .map-btn:hover {
+            background-color: rgba(67, 97, 238, 0.1);
+        }
+
+        .map-btn i {
+            margin-right: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .booking-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .map-modal-content {
+                width: 95%;
+                height: 60%;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header slide-in">
+            <h1><i class="fas fa-calendar-alt"></i> My Bookings</h1>
+            <a href="{{ url_for('user_profile') }}" class="btn btn-outline">
+                <i class="fas fa-arrow-left"></i> Back to Profile
+            </a>
+        </div>
+
+        {% if bookings %}
+            <div class="booking-list">
+                {% for booking in bookings %}
+                    <div class="booking-card fade-in">
+                        <div class="booking-header">
+                            <h3 class="booking-title">{{ booking['vehicle_name'] }} - {{ booking['brand'] }} ({{ booking['model_year'] }})</h3>
+                            <span class="status-badge {% if booking['picked_up'] == 1 %}status-picked{% else %}status-not-picked{% endif %}">
+                                {% if booking['picked_up'] == 1 %}Picked Up{% else %}Not Picked Up{% endif %}
+                            </span>
+                        </div>
+                        
+                        <div class="booking-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Transmission Type</span>
+                                <span class="detail-value">{{ booking['transmission_type'] }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Fuel Type</span>
+                                <span class="detail-value">{{ booking['fuel_type'] }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Total Rent</span>
+                                <span class="detail-value">₹{{ booking['total_rent'] }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Booking Dates & Times</span>
+                                <span class="detail-value">
+                                    {{ booking['from_date'] }} at {{ booking['from_time'] or 'Not specified' }} 
+                                    to {{ booking['to_date'] }} at {{ booking['to_time'] or 'Not specified' }}
+                                </span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Pickup Address</span>
+                                <span class="detail-value">
+                                    {{ booking['pickup_address'] }}
+                                    <button class="map-btn" onclick="showMapModal('{{ booking['pickup_address'] }}', '{{ booking['vehicle_name'] }}')">
+                                        <i class="fas fa-map-marker-alt"></i> View on Map
+                                    </button>
+                                </span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Owner Contact</span>
+                                <span class="detail-value">{{ booking['owner_contact'] }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Owner ID Proof</span>
+                                <span class="detail-value">
+                                    {% if booking['owner_id_proof'] %} 
+                                        <a href="{{ url_for('static', filename='uploads/' + booking['owner_id_proof']) }}" 
+                                           target="_blank" 
+                                           class="document-link">
+                                            <i class="fas fa-file-alt"></i> View Document
+                                        </a>
+                                    {% else %}
+                                        Not available
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="no-bookings fade-in">
+                <i class="fas fa-calendar-times"></i>
+                <p>You have no bookings yet.</p>
+                <p>Start by searching for vehicles in your area!</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Map Modal -->
+    <div id="map-modal" class="map-modal">
+        <div class="map-modal-content">
+            <div class="map-modal-header">
+                <h3 id="map-modal-title" class="map-modal-title">Pickup Location</h3>
+                <button class="close-btn" onclick="closeMapModal()">&times;</button>
+            </div>
+            <div id="map-container"></div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Initialize map variable
+        let map = null;
+        let marker = null;
+        
+        // Function to show map modal
+        function showMapModal(address, vehicleName) {
+            // Show the modal
+            document.getElementById('map-modal').style.display = 'flex';
+            document.getElementById('map-modal-title').textContent = vehicleName + ' - Pickup Location';
+            
+            // Initialize the map if it hasn't been initialized yet
+            if (!map) {
+                initMap();
+            } else {
+                // Clear existing map layers
+                map.eachLayer(function(layer) {
+                    if (!!layer.toGeoJSON) {
+                        map.removeLayer(layer);
+                    }
+                });
+            }
+            
+            // Geocode the address and add marker
+            geocodeAddress(address, vehicleName);
+        }
+        
+        // Function to close map modal
+        function closeMapModal() {
+            document.getElementById('map-modal').style.display = 'none';
+        }
+        
+        // Initialize the map
+        function initMap() {
+            // Create map centered on a default location (will be updated after geocoding)
+            map = L.map('map-container').setView([20.5937, 78.9629], 5); // Default to India
+            
+            // Add OpenStreetMap tiles
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+        }
+        
+        // Function to geocode address and add marker
+        function geocodeAddress(address, vehicleName) {
+            // Use Nominatim for geocoding (OpenStreetMap's geocoding service)
+            fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data && data.length > 0) {
+                        const lat = parseFloat(data[0].lat);
+                        const lon = parseFloat(data[0].lon);
+                        
+                        // Update map view
+                        map.setView([lat, lon], 15);
+                        
+                        // Add marker
+                        marker = L.marker([lat, lon]).addTo(map)
+                            .bindPopup(`<b>${vehicleName}</b><br>${address}`)
+                            .openPopup();
+                    } else {
+                        alert('Could not find the location on map. Please try a more specific address.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error geocoding address:', error);
+                    alert('Error finding location. Please try again.');
+                });
+        }
+        
+        // Close modal when clicking outside the content
+        window.addEventListener('click', function(event) {
+            const modal = document.getElementById('map-modal');
+            if (event.target === modal) {
+                closeMapModal();
+            }
+        });
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add animation to elements when they come into view
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('fade-in');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.fade-in').forEach(function(el) {
+                observer.observe(el);
+            });
+        });
+    </script>
+</body>
+</html>

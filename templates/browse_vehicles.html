@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Vehicles | Car Rental</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-gray: #f8f9fa;
+            --dark-gray: #343a40;
+            --text-color: #333;
+            --text-light: #6c757d;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            color: var(--text-color);
+            line-height: 1.6;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 0;
+            margin-bottom: 20px;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        h1 {
+            margin: 0;
+            font-size: 2rem;
+        }
+        
+        .back-link {
+            color: white;
+            text-decoration: none;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            transition: color 0.3s;
+        }
+        
+        .back-link:hover {
+            color: var(--secondary-color);
+        }
+        
+        .back-link i {
+            margin-right: 8px;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .filter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .filter-title {
+            font-size: 1.3rem;
+            color: var(--primary-color);
+            margin: 0;
+        }
+
+        .filter-reset {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .filter-group {
+            margin-bottom: 10px;
+        }
+
+        .filter-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .filter-select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: white;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .filter-button {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.3s;
+        }
+
+        .filter-button:hover {
+            background-color: #2980b9;
+        }
+        
+        .vehicle-section {
+            margin: 40px 0;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h2 {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary-color);
+        }
+        
+        .vehicle-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+        
+        .vehicle-card {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .vehicle-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .vehicle-image-container {
+            height: 200px;
+            overflow: hidden;
+            position: relative;
+            background-color: #f5f5f5;
+        }
+        
+        .vehicle-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+        
+        .vehicle-card:hover .vehicle-image {
+            transform: scale(1.05);
+        }
+        
+        .vehicle-info {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .vehicle-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+        
+        .vehicle-price {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-bottom: 15px;
+        }
+        
+        .vehicle-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .detail-item {
+            display: flex;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+        
+        .detail-item i {
+            margin-right: 8px;
+            color: var(--secondary-color);
+            width: 18px;
+            text-align: center;
+        }
+        
+        .vehicle-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: auto;
+            padding-top: 15px;
+        }
+        
+        .btn {
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            flex: 1;
+            margin: 0 5px;
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary-color);
+            color: white;
+            border: 2px solid var(--secondary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+            border-color: #2980b9;
+        }
+        
+        .btn-secondary {
+            background-color: #2ecc71;
+            color: white;
+            border: 2px solid #2ecc71;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #27ae60;
+            border-color: #27ae60;
+        }
+        
+        .no-vehicles {
+            text-align: center;
+            padding: 40px;
+            background-color: var(--light-gray);
+            border-radius: 8px;
+            color: var(--text-light);
+        }
+        
+        .no-vehicles i {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: var(--text-light);
+        }
+
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .vehicle-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .back-link {
+                margin-top: 15px;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <h1>Browse Vehicles</h1>
+            <a href="{{ url_for('home') }}" class="back-link">
+                <i class="fas fa-arrow-left"></i> Back to Home
+            </a>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <div class="filter-header">
+                <h3 class="filter-title">Filter Vehicles</h3>
+                <a id="reset-filters" class="filter-reset">Reset Filters</a>
+            </div>
+            <form id="filter-form">
+                <div class="filter-grid">
+                    <div class="filter-group">
+                        <label for="vehicle-type" class="filter-label">Vehicle Type</label>
+                        <select id="vehicle-type" class="filter-select">
+                            <option value="all">All Types</option>
+                            <option value="eco">Eco Friendly</option>
+                            <option value="budget">Budget Friendly</option>
+                            <option value="premium">Premium</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="price-range" class="filter-label">Price Range</label>
+                        <select id="price-range" class="filter-select">
+                            <option value="all">All Prices</option>
+                            <option value="0-1000">Under ₹1000</option>
+                            <option value="1000-3000">₹1000 - ₹3000</option>
+                            <option value="3000-5000">₹3000 - ₹5000</option>
+                            <option value="5000+">Over ₹5000</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="transmission" class="filter-label">Transmission</label>
+                        <select id="transmission" class="filter-select">
+                            <option value="all">All</option>
+                            <option value="automatic">Automatic</option>
+                            <option value="manual">Manual</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="fuel-type" class="filter-label">Fuel Type</label>
+                        <select id="fuel-type" class="filter-select">
+                            <option value="all">All</option>
+                            <option value="petrol">Petrol</option>
+                            <option value="diesel">Diesel</option>
+                            <option value="electric">Electric</option>
+                            <option value="hybrid">Hybrid</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <button type="button" id="apply-filters" class="filter-button">
+                            <i class="fas fa-filter"></i> Apply Filters
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Vehicle Sections -->
+        <div class="vehicle-section" id="eco-section">
+            <h2><i class="fas fa-leaf" style="color: #2ecc71;"></i> Eco Friendly Cars</h2>
+            
+            <div class="vehicle-grid" id="eco-vehicles">
+                {% if eco_friendly %}
+                    {% for vehicle in eco_friendly %}
+                        <div class="vehicle-card" 
+                             data-type="eco"
+                             data-price="{{ vehicle.rent_per_day }}"
+                             data-transmission="{{ vehicle.transmission_type.lower() }}"
+                             data-fuel="{{ vehicle.fuel_type.lower() }}">
+                            <div class="vehicle-image-container">
+                                {% set images = vehicle.vehicle_images.split(',') if vehicle.vehicle_images else [] %}
+                                {% if images %}
+                                    <img src="{{ url_for('static', filename='uploads/' + images[0]) }}" 
+                                         alt="{{ vehicle.vehicle_name }}" 
+                                         class="vehicle-image" />
+                                {% else %}
+                                    <img src="https://via.placeholder.com/400x300?text=No+Image" 
+                                         alt="No image available" 
+                                         class="vehicle-image" />
+                                {% endif %}
+                            </div>
+                            <div class="vehicle-info">
+                                <h3 class="vehicle-name">{{ vehicle.vehicle_name }} - {{ vehicle.brand }}</h3>
+                                <div class="vehicle-price">₹{{ vehicle.rent_per_day }}/day</div>
+                                <div class="vehicle-details">
+                                    <div class="detail-item">
+                                        <i class="fas fa-calendar-alt"></i>
+                                        <span>{{ vehicle.model_year }}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        <span>{{ vehicle.location }}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <i class="fas fa-cog"></i>
+                                        <span>{{ vehicle.transmission_type }}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <i class="fas fa-gas-pump"></i>
+                                        <span>{{ vehicle.fuel_type }}</span>
+                                    </div>
+                                </div>
+                                <div class="vehicle-actions">
+                                    <a href="{{ url_for('login') }}" class="btn btn-primary">
+                                        <i class="fas fa-calendar-plus"></i> Book Now
+                                    </a>
+                                    <a href="{{ url_for('vehicle_details', vehicle_id=vehicle.id) }}" class="btn btn-secondary">
+                                        <i class="fas fa-info-circle"></i> Details
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="no-vehicles">
+                        <i class="fas fa-leaf"></i>
+                        <p>No eco friendly cars available at the moment.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="vehicle-section" id="budget-section">
+            <h2><i class="fas fa-wallet" style="color: #f39c12;"></i> Budget Friendly Cars</h2>
+            
+            <div class="vehicle-grid" id="budget-vehicles">
+                {% if budget_friendly %}
+                    {% for vehicle in budget_friendly %}
+                        <div class="vehicle-card" 
+                             data-type="budget"
+                             data-price="{{ vehicle.rent_per_day }}"
+                             data-transmission="{{ vehicle.transmission_type.lower() }}"
+                             data-fuel="{{ vehicle.fuel_type.lower() }}">
+                            <div class="vehicle-image-container">
+                                {% set images = vehicle.vehicle_images.split(',') if vehicle.vehicle_images else [] %}
+                                {% if images %}
+                                    <img src="{{ url_for('static', filename='uploads/' + images[0]) }}" 
+                                         alt="{{ vehicle.vehicle_name }}" 
+                                         class="vehicle-image" />
+                                {% else %}
+                                    <img src="https://via.placeholder.com/400x300?text=No+Image" 
+                                         alt="No image available" 
+                                         class="vehicle-image" />
+                                {% endif %}
+                            </div>
+                            <div class="vehicle-info">
+                                <h3 class="vehicle-name">{{ vehicle.vehicle_name }} - {{ vehicle.brand }}</h3>
+                                <div class="vehicle-price">₹{{ vehicle.rent_per_day }}/day</div>
+                                <div class="vehicle-details">
+                                    <div class="detail-item">
+                                        <i class="fas fa-calendar-alt"></i>
+                                        <span>{{ vehicle.model_year }}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        <span>{{ vehicle.location }}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <i class="fas fa-cog"></i>
+                                        <span>{{ vehicle.transmission_type }}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <i class="fas fa-gas-pump"></i>
+                                        <span>{{ vehicle.fuel_type }}</span>
+                                    </div>
+                                </div>
+                                <div class="vehicle-actions">
+                                    <a href="{{ url_for('login') }}" class="btn btn-primary">
+                                        <i class="fas fa-calendar-plus"></i> Book Now
+                                    </a>
+                                    <a href="{{ url_for('vehicle_details', vehicle_id=vehicle.id) }}" class="btn btn-secondary">
+                                        <i class="fas fa-info-circle"></i> Details
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="no-vehicles">
+                        <i class="fas fa-wallet"></i>
+                        <p>No budget friendly cars available at the moment.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="vehicle-section" id="premium-section">
+            <h2><i class="fas fa-star" style="color: #f1c40f;"></i> Premium Cars</h2>
+            
+            <div class="vehicle-grid" id="premium-vehicles">
+                {% if premium %}
+                    {% for vehicle in premium %}
+                        <div class="vehicle-card" 
+                             data-type="premium"
+                             data-price="{{ vehicle.rent_per_day }}"
+                             data-transmission="{{ vehicle.transmission_type.lower() }}"
+                             data-fuel="{{ vehicle.fuel_type.lower() }}">
+                            <div class="vehicle-image-container">
+                                {% set images = vehicle.vehicle_images.split(',') if vehicle.vehicle_images else [] %}
+                                {% if images %}
+                                    <img src="{{ url_for('static', filename='uploads/' + images[0]) }}" 
+                                         alt="{{ vehicle.vehicle_name }}" 
+                                         class="vehicle-image" />
+                                {% else %}
+                                    <img src="https://via.placeholder.com/400x300?text=No+Image" 
+                                         alt="No image available" 
+                                         class="vehicle-image" />
+                                {% endif %}
+                            </div>
+                            <div class="vehicle-info">
+                                <h3 class="vehicle-name">{{ vehicle.vehicle_name }} - {{ vehicle.brand }}</h3>
+                                <div class="vehicle-price">₹{{ vehicle.rent_per_day }}/day</div>
+                                <div class="vehicle-details">
+                                    <div class="detail-item">
+                                        <i class="fas fa-calendar-alt"></i>
+                                        <span>{{ vehicle.model_year }}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        <span>{{ vehicle.location }}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <i class="fas fa-cog"></i>
+                                        <span>{{ vehicle.transmission_type }}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <i class="fas fa-gas-pump"></i>
+                                        <span>{{ vehicle.fuel_type }}</span>
+                                    </div>
+                                </div>
+                                <div class="vehicle-actions">
+                                    <a href="{{ url_for('login') }}" class="btn btn-primary">
+                                        <i class="fas fa-calendar-plus"></i> Book Now
+                                    </a>
+                                    <a href="{{ url_for('vehicle_details', vehicle_id=vehicle.id) }}" class="btn btn-secondary">
+                                        <i class="fas fa-info-circle"></i> Details
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="no-vehicles">
+                        <i class="fas fa-star"></i>
+                        <p>No premium cars available at the moment.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get filter elements
+            const vehicleTypeFilter = document.getElementById('vehicle-type');
+            const priceRangeFilter = document.getElementById('price-range');
+            const transmissionFilter = document.getElementById('transmission');
+            const fuelTypeFilter = document.getElementById('fuel-type');
+            const applyFiltersBtn = document.getElementById('apply-filters');
+            const resetFiltersBtn = document.getElementById('reset-filters');
+            
+            // Get all vehicle cards
+            const allVehicleCards = document.querySelectorAll('.vehicle-card');
+            
+            // Apply filters when button is clicked
+            applyFiltersBtn.addEventListener('click', applyFilters);
+            
+            // Reset filters
+            resetFiltersBtn.addEventListener('click', resetFilters);
+            
+            function applyFilters() {
+                const selectedType = vehicleTypeFilter.value;
+                const selectedPrice = priceRangeFilter.value;
+                const selectedTransmission = transmissionFilter.value;
+                const selectedFuel = fuelTypeFilter.value;
+                
+                // Show all cards first
+                allVehicleCards.forEach(card => {
+                    card.classList.remove('hidden');
+                });
+                
+                // Filter cards based on selections
+                allVehicleCards.forEach(card => {
+                    const cardType = card.getAttribute('data-type');
+                    const cardPrice = parseInt(card.getAttribute('data-price'));
+                    const cardTransmission = card.getAttribute('data-transmission');
+                    const cardFuel = card.getAttribute('data-fuel');
+                    
+                    // Type filter
+                    if (selectedType !== 'all' && cardType !== selectedType) {
+                        card.classList.add('hidden');
+                        return;
+                    }
+                    
+                    // Price filter
+                    if (selectedPrice !== 'all') {
+                        const [minPrice, maxPrice] = selectedPrice === '5000+' 
+                            ? [5000, Infinity] 
+                            : selectedPrice.split('-').map(Number);
+                        
+                        if (cardPrice < minPrice || cardPrice > maxPrice) {
+                            card.classList.add('hidden');
+                            return;
+                        }
+                    }
+                    
+                    // Transmission filter
+                    if (selectedTransmission !== 'all' && !cardTransmission.includes(selectedTransmission)) {
+                        card.classList.add('hidden');
+                        return;
+                    }
+                    
+                    // Fuel type filter
+                    if (selectedFuel !== 'all' && !cardFuel.includes(selectedFuel)) {
+                        card.classList.add('hidden');
+                        return;
+                    }
+                });
+                
+                // Hide empty sections
+                document.querySelectorAll('.vehicle-section').forEach(section => {
+                    const sectionId = section.id;
+                    const visibleCards = section.querySelectorAll('.vehicle-card:not(.hidden)');
+                    
+                    if (visibleCards.length === 0) {
+                        section.classList.add('hidden');
+                    } else {
+                        section.classList.remove('hidden');
+                    }
+                });
+            }
+            
+            function resetFilters() {
+                // Reset all select elements
+                vehicleTypeFilter.value = 'all';
+                priceRangeFilter.value = 'all';
+                transmissionFilter.value = 'all';
+                fuelTypeFilter.value = 'all';
+                
+                // Show all cards and sections
+                allVehicleCards.forEach(card => {
+                    card.classList.remove('hidden');
+                });
+                
+                document.querySelectorAll('.vehicle-section').forEach(section => {
+                    section.classList.remove('hidden');
+                });
+            }
+        });
+    </script>
+</body>
+</html>

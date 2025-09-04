@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wheelzy- Home</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-white text-gray-800 min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <nav class="flex justify-between items-center px-8 py-4 bg-blue-600 shadow-md sticky top-0 z-50">
+    <div class="text-2xl font-bold tracking-wide text-white">
+      <span class="text-white">Wheelzy</span> Rentals
+    </div>
+    <div class="space-x-6 hidden md:flex">
+      <a href="{{ url_for('home') }}" class="text-white hover:underline transition">Home</a>
+      <a href="{{ url_for('about_us') }}" class="text-white hover:underline transition">About Us</a>
+      <a href="{{ url_for('contact') }}" class="text-white hover:underline transition">Contact</a>
+      <a href="{{ url_for('browse_vehicles') }}" class="text-white hover:underline transition">Browse Vehicles</a>
+    </div>
+    <div class="space-x-3">
+      <a href="{{ url_for('login') }}">
+        <button class="px-4 py-2 rounded-lg bg-white text-blue-600 font-semibold hover:bg-gray-100 transition">Login</button>
+      </a>
+      <a href="{{ url_for('register') }}">
+        <button class="px-4 py-2 rounded-lg bg-green-500 text-white font-semibold hover:bg-green-600 transition">Register</button>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="flex flex-col items-center justify-center text-center px-6 sm:px-12 py-20 md:py-28 bg-gradient-to-r from-blue-50 to-white">
+    <h1 class="text-4xl sm:text-5xl font-extrabold mb-6 leading-tight text-blue-700">
+      Rent the Perfect Vehicle for Every Journey
+    </h1>
+    <p class="text-lg text-gray-600 max-w-xl mb-10">
+      Explore a wide range of vehicles from real car owners. Affordable, safe, and seamless.
+    </p>
+    <div class="flex flex-wrap justify-center gap-4 mb-6">
+      <a href="{{ url_for('browse_vehicles') }}">
+        <button class="px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-xl text-white font-semibold shadow-md">
+          Browse Vehicles
+        </button>
+      </a>
+      <a href="{{ url_for('about_us') }}">
+        <button class="px-6 py-3 bg-white border border-blue-600 hover:bg-gray-100 rounded-xl text-blue-600 font-semibold shadow-md">
+          Learn More
+        </button>
+      </a>
+    </div>
+  </section>
+
+  <!-- Cards Section -->
+  <section class="px-6 sm:px-12 py-16 bg-white border-t border-gray-200">
+    <h2 class="text-3xl font-bold text-center text-blue-700 mb-12">Choose What Fits Your Needs</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+      
+      <!-- Budget Friendly -->
+      <div class="bg-blue-50 hover:bg-blue-100 transition rounded-xl p-6 shadow-md group">
+        <div class="flex items-center gap-4 mb-3">
+          <i data-lucide="wallet" class="w-7 h-7 text-blue-600"></i>
+          <h3 class="text-xl font-semibold text-blue-700">Budget-Friendly Cars</h3>
+        </div>
+        <p class="text-gray-600">Affordable cars for daily use, college, or local rides — fuel-efficient and wallet-friendly.</p>
+      </div>
+
+      <!-- Premium Cars -->
+      <div class="bg-blue-50 hover:bg-blue-100 transition rounded-xl p-6 shadow-md group">
+        <div class="flex items-center gap-4 mb-3">
+          <i data-lucide="diamond" class="w-7 h-7 text-yellow-500"></i>
+          <h3 class="text-xl font-semibold text-blue-700">Premium Cars for Weddings</h3>
+        </div>
+        <p class="text-gray-600">Luxury cars to make your events unforgettable. Perfect for weddings, parties, or VIP functions.</p>
+      </div>
+
+      <!-- SUVs for Trips -->
+      <div class="bg-blue-50 hover:bg-blue-100 transition rounded-xl p-6 shadow-md group">
+        <div class="flex items-center gap-4 mb-3">
+          <i data-lucide="map-pin" class="w-7 h-7 text-green-500"></i>
+          <h3 class="text-xl font-semibold text-blue-700">SUVs for Long Trips</h3>
+        </div>
+        <p class="text-gray-600">Spacious, strong, and travel-ready. Ideal for family trips, hill drives, and off-road adventures.</p>
+      </div>
+
+      <!-- Self Drive -->
+      <div class="bg-blue-50 hover:bg-blue-100 transition rounded-xl p-6 shadow-md group">
+        <div class="flex items-center gap-4 mb-3">
+          <i data-lucide="steering-wheel" class="w-7 h-7 text-purple-500"></i>
+          <h3 class="text-xl font-semibold text-blue-700">Self-Drive Cars</h3>
+        </div>
+        <p class="text-gray-600">Enjoy privacy and flexibility with our self-drive options — no driver, no hassle.</p>
+      </div>
+
+      <!-- Electric Cars -->
+      <div class="bg-blue-50 hover:bg-blue-100 transition rounded-xl p-6 shadow-md group">
+        <div class="flex items-center gap-4 mb-3">
+          <i data-lucide="zap" class="w-7 h-7 text-cyan-500"></i>
+          <h3 class="text-xl font-semibold text-blue-700">Electric Cars</h3>
+        </div>
+        <p class="text-gray-600">Go green! Rent modern electric cars for a smooth, eco-friendly ride with zero emissions.</p>
+      </div>
+
+      <!-- Group Travel Vans -->
+      <div class="bg-blue-50 hover:bg-blue-100 transition rounded-xl p-6 shadow-md group">
+        <div class="flex items-center gap-4 mb-3">
+          <i data-lucide="users" class="w-7 h-7 text-pink-500"></i>
+          <h3 class="text-xl font-semibold text-blue-700">Vans for Group Travel</h3>
+        </div>
+        <p class="text-gray-600">Travelling with friends or team? Rent vans and mini-buses for comfortable group journeys.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- New Scroll Section -->
+  <section class="px-6 sm:px-12 py-16 bg-gradient-to-r from-blue-600 to-blue-700 text-white">
+    <h2 class="text-3xl font-bold text-center mb-12">Why Choose Wheelzy?</h2>
+    <div class="overflow-x-auto flex gap-6 pb-4">
+      <div class="min-w-[250px] bg-white text-blue-700 rounded-xl p-6 shadow-lg">
+        <h3 class="font-bold text-lg mb-2">Trusted Community</h3>
+        <p class="text-sm text-gray-700">Verified car owners and renters with secure transactions.</p>
+      </div>
+      <div class="min-w-[250px] bg-white text-blue-700 rounded-xl p-6 shadow-lg">
+        <h3 class="font-bold text-lg mb-2">24/7 Support</h3>
+        <p class="text-sm text-gray-700">Our support team is always here to help you on the road.</p>
+      </div>
+      <div class="min-w-[250px] bg-white text-blue-700 rounded-xl p-6 shadow-lg">
+        <h3 class="font-bold text-lg mb-2">Affordable Pricing</h3>
+        <p class="text-sm text-gray-700">Save more compared to traditional rentals with peer-to-peer sharing.</p>
+      </div>
+      <div class="min-w-[250px] bg-white text-blue-700 rounded-xl p-6 shadow-lg">
+        <h3 class="font-bold text-lg mb-2">Flexible Options</h3>
+        <p class="text-sm text-gray-700">Choose hourly, daily, or weekly rentals based on your needs.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="text-center text-gray-600 text-sm py-6 border-t border-gray-200 bg-white mt-auto">
+    &copy; 2025 Wheelzy Rentals. All rights reserved.
+  </footer>
+
+  <script>
+    lucide.createIcons();
+  </script>
+</body>
+</html>

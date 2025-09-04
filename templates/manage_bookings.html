@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Bookings | LuxeDrive</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --primary-light: #e0e7ff;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg: #f9fafb;
+            --gray: #6b7280;
+            --white: #fff;
+        }
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        body {
+            background: var(--bg);
+            color: #111;
+            padding: 1rem;
+        }
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+        }
+        h1 {
+            font-size: 1.75rem;
+            font-weight: bold;
+            color: var(--primary-dark);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        .section-title {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            font-weight: 600;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .section-title::before {
+            content: '';
+            display: block;
+            width: 6px;
+            height: 20px;
+            background: var(--primary);
+            border-radius: 3px;
+        }
+        .vehicle-header {
+            background: #fff;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border: 1px solid #eee;
+        }
+        .vehicle-title {
+            font-weight: 600;
+            color: var(--primary-dark);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .status-badge {
+            padding: 0.4rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .status-pending { background: #fffbeb; color: #92400e; }
+        .status-success { background: #d1fae5; color: #065f46; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 2rem;
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        }
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #f1f1f1;
+        }
+        th {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+        tr:hover td {
+            background: #f9fafb;
+        }
+        .btn {
+            padding: 0.6rem 1rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-primary { background: var(--primary); color: var(--white); }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-success { background: var(--success); color: var(--white); }
+        .btn-disabled { background: #e5e7eb; color: var(--gray); }
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            border: 1px dashed #ddd;
+            border-radius: 10px;
+            background: var(--bg);
+            margin-bottom: 2rem;
+        }
+        .empty-state-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        .back-link {
+            display: inline-block;
+            padding: 0.6rem 1rem;
+            background: var(--primary-light);
+            border-radius: 8px;
+            color: var(--primary-dark);
+            text-decoration: none;
+        }
+        .back-link:hover {
+            background: var(--primary);
+            color: var(--white);
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Manage Bookings</h1>
+
+    {% if vehicles %}
+        {% set booked_vehicles = vehicles|selectattr('bookings')|list %}
+        {% if booked_vehicles %}
+            <div class="section-title">Booked Vehicles</div>
+            {% for vehicle in booked_vehicles|sort(attribute='bookings.0.from_date') %}
+                <div class="vehicle-header">
+                    <h2 class="vehicle-title">{{ vehicle['vehicle_name'] }} ({{ vehicle['brand'] }})</h2>
+                    <span class="status-badge status-pending">
+                        {{ vehicle.bookings|length }} Active Booking{% if vehicle.bookings|length > 1 %}s{% endif %}
+                    </span>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Contact</th>
+                            <th>Rental Period</th>
+                            <th>Total</th>
+                            <th>Documents</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in vehicle.bookings|sort(attribute='from_date') %}
+                        <tr>
+                            <td>
+                                <strong>{{ booking['full_name'] }}</strong><br>
+                                <small>{{ booking['email'] }}</small>
+                            </td>
+                            <td>{{ booking['contact'] }}</td>
+                            <td><strong>{{ booking['from_date'] }}</strong> to {{ booking['to_date'] }}</td>
+                            <td>₹{{ booking['total_rent'] }}</td>
+                            <td>
+                                <small>ID Proof:</small>
+                                {% if booking['id_proof'] %}
+                                    <a href="{{ url_for('static', filename='uploads/' + booking['id_proof']) }}" target="_blank">View</a>
+                                {% else %} N/A {% endif %}
+                                <br>
+                                <small>License:</small>
+                                {% if booking['license'] %}
+                                    <a href="{{ url_for('static', filename='uploads/' + booking['license']) }}" target="_blank">View</a>
+                                {% else %} N/A {% endif %}
+                            </td>
+                            <td>
+                                {% if booking['picked_up'] == 0 %}
+                                    <span class="status-badge status-pending">Awaiting Pickup</span>
+                                {% else %}
+                                    <span class="status-badge status-success">Picked Up</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if booking['picked_up'] == 0 %}
+                                    <form action="{{ url_for('give_car', booking_id=booking['id']) }}" method="post">
+                                        <button type="submit" class="btn btn-primary">✓ Confirm Pickup</button>
+                                    </form>
+                                {% else %}
+                                    <button class="btn btn-success">✔ Picked Up</button>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endfor %}
+        {% endif %}
+
+        {% set unbooked_vehicles = vehicles|rejectattr('bookings')|list %}
+        {% if unbooked_vehicles %}
+            <div class="section-title">Available Vehicles</div>
+            {% for vehicle in unbooked_vehicles %}
+                <div class="vehicle-header">
+                    <h2 class="vehicle-title">{{ vehicle['vehicle_name'] }} ({{ vehicle['brand'] }})</h2>
+                    <span class="status-badge status-success">Available</span>
+                </div>
+                <div class="empty-state">
+                    <div class="empty-state-icon">📅</div>
+                    <p>No active bookings for this vehicle</p>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">🚗</div>
+            <p>No vehicles listed</p>
+            <a href="{{ url_for('add_vehicle') }}" class="btn btn-primary">+ Add Vehicle</a>
+        </div>
+    {% endif %}
+
+    <a href="{{ url_for('host_profile') }}" class="back-link">← Back to Profile</a>
+</div>
+</body>
+</html>

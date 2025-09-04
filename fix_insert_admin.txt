@@ -1,0 +1,19 @@
+In app.py, locate the following code block:
+
+    if not admin:
+        cursor.execute('''
+            INSERT INTO hosts (username, email, password, contact_number, id_proof, address, blocked)
+            VALUES (?, ?, ?, ?, ?, ?, 0)
+        ''', ('admin', 'admin@example.com', 'adminpassword', '', '', '', ''))
+
+The error is due to providing 7 values for 6 columns.
+
+Fix by removing the extra empty string at the end:
+
+    if not admin:
+        cursor.execute('''
+            INSERT INTO hosts (username, email, password, contact_number, id_proof, address, blocked)
+            VALUES (?, ?, ?, ?, ?, ?, 0)
+        ''', ('admin', 'admin@example.com', 'adminpassword', '', '', ''))
+
+Make this change in app.py to resolve the error.

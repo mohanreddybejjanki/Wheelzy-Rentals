@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | Vehicle Rental</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #e3f2fd, #90caf9);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .login-container {
+      width: 100%;
+      max-width: 380px;
+      padding: 30px;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: #1976d2;
+      font-weight: 600;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 500;
+      color: #333;
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #b0bec5;
+      border-radius: 6px;
+      font-size: 1rem;
+      transition: all 0.3s;
+      box-sizing: border-box;
+    }
+
+    .form-input:focus, .form-select:focus {
+      outline: none;
+      border-color: #1976d2;
+      box-shadow: 0 0 4px rgba(25, 118, 210, 0.4);
+    }
+
+    .form-input::placeholder {
+      color: #90a4ae;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 12px;
+      background: #1976d2;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 1.05rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .submit-btn:hover {
+      background: #1565c0;
+      transform: translateY(-2px);
+    }
+
+    .error-message {
+      color: #d32f2f;
+      margin-bottom: 18px;
+      text-align: center;
+      background: #ffebee;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #ffcdd2;
+      font-size: 0.95rem;
+    }
+
+    .form-select option {
+      background: #ffffff;
+      color: #000000;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <h1>Login</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          {% if category == 'error' %}
+            <div class="error-message">
+              {{ message }}
+            </div>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+      <div class="form-group">
+        <label for="user_type" class="form-label">User Type</label>
+        <select id="user_type" name="user_type" class="form-select" required>
+          <option value="" disabled selected>-- Select --</option>
+          <option value="host">Host</option>
+          <option value="user">User</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="email" class="form-label">Email</label>
+        <input type="email" id="email" name="email" class="form-input" placeholder="Enter your email" required />
+      </div>
+
+      <div class="form-group">
+        <label for="password" class="form-label">Password</label>
+        <input type="password" id="password" name="password" class="form-input" placeholder="Enter your password" required />
+      </div>
+
+      <button type="submit" class="submit-btn">
+        Login
+      </button>
+    </form>
+  </div>
+</body>
+</html>
